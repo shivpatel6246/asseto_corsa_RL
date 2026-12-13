@@ -1,0 +1,16 @@
+{
+  "track": "monza",
+  "layout": "",
+  "car": "bmw_z4_gt3",
+  "track_length_m": 5758.66064453125,
+  "requested_hz": 25.0,
+  "source": "AC shared memory (read-only)",
+  "coordinate_frame": "world_x/y/z are AC coordinates; x=AC z, y=AC x",
+  "steering_and_gear": "Raw shared-memory values, without unit conversion",
+  "track_limits": "Samples with more than two tyres out; not an official AC validity check",
+  "started_at_utc": "2026-12-07T21:12:05.343049+00:00",
+  "controls_modified": false,
+  "samples": 34533,
+  "completed_laps": 3,
+  "stopped_reason": "stopped_by_user"
+}

@@ -1,6 +1,31 @@
+# Python
 __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
-runs/
+.venv/
+
+# OS / editor
+.DS_Store
+*.code-workspace
+
+# Generated simulator assets (rebuilt by scripts/prepare_assets.py; the Monza grid alone is ~280 MB)
 generated/
+*.pkl
+*.pid
+
+# Training outputs. Checkpoints, replay buffers, per-lap parquet logs and TensorBoard files are
+# several GB and stay local. Only the small CSV/JSON summaries that the report and slide builders
+# read are versioned.
+runs/**
+!runs/**/
+!runs/**/summary.csv
+!runs/**/metrics.json
+!runs/**/trace.csv
+runs/**/env/
+runs/**/laps/
+runs/**/summary/
+runs/**/analysis/
+
+# Office lock files
+~$*

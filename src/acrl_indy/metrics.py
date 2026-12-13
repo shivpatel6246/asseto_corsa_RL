@@ -8,8 +8,8 @@ LAT_MAX_LIMIT = 3.0
 
 
 class EpisodeTracker:
-    """Accumulates per-step centerline stats. A lap counts as completed once the car has covered
-    one full centerline length of forward progress from its spawn point."""
+    """Accumulates selected-reference stats. A lap counts as completed once the car has covered
+    one full reference length of forward progress from its spawn point."""
 
     def __init__(self, lap_length_m):
         self.lap_length = lap_length_m

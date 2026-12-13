@@ -10,8 +10,8 @@ from pathlib import Path
 
 DEFAULT_STEAM = Path(r"C:\Program Files (x86)\Steam")
 VJOY_DLL = Path(r"C:\Program Files\vJoy\x64\vJoyInterface.dll")  # path hardcoded in upstream vjoy.py
-TRACK = "indianapolis_sp"
-CAR = "ks_mazda_miata"
+TRACK = "monza"
+CAR = "bmw_z4_gt3"
 
 
 def is_windows():

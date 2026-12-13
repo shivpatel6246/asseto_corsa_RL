@@ -4,6 +4,7 @@ Copy commands are printed, not executed: Program Files needs an elevated shell (
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -14,6 +15,10 @@ from acrl_indy.paths import UPSTREAM_PKG  # noqa: E402
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--track", default=w.TRACK)
+    parser.add_argument("--car", default=w.CAR)
+    args = parser.parse_args()
     acs = w.find_ac()
     ac = acs[0] if acs else Path(r"C:\Program Files (x86)\Steam\steamapps\common\assettocorsa")
     docs = w.ac_documents()
@@ -52,7 +57,7 @@ AC documents: {docs}
 [ ] 6. Options > Video > Display > Framerate limit = 50 FPS (the plugin asserts 50 Hz when vJoy runs on the client).
        Display mode: windowed. Keep the AC window visible during runs.
 
-[ ] 7. Session: Challenge > Hotlap, track indianapolis_sp, car ks_mazda_miata.
+[ ] 7. Session: Challenge > Hotlap, track {args.track}, car {args.car}.
        Assists: auto gearbox ON, auto clutch ON, auto blip OFF, TC OFF, ESC/stability OFF, ABS OFF,
        damage OFF, fuel OFF, tyre wear OFF, tyre blankets ON, slipstream 1x, penalties ON.
        Conditions: optimum surface, time multiplier 1x (upstream: 10:00, Mid Clear, 26 C).

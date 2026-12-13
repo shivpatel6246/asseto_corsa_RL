@@ -23,7 +23,10 @@ from acrl_indy.paths import DOCS, UPSTREAM, UPSTREAM_CARS, UPSTREAM_TRACKS  # no
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--log", action="store_true", help="append report to docs/SETUP_LOG.md")
+    ap.add_argument("--track", default=w.TRACK)
+    ap.add_argument("--car", default=w.CAR)
     args = ap.parse_args()
+    w.TRACK, w.CAR = args.track, args.car
 
     lines, blockers = [], []
     add = lines.append

@@ -59,6 +59,7 @@ class Sim:
         steer, acc, brake = self.cmd
         return {
             "steps": self.steps, "packetId": self.steps, "currentTime": int(self.t * 1000), "done": False,
+            "timestamp_ac": self.t,
             "world_position_x": self.x, "world_position_y": self.y, "world_position_z": 0.0,
             "speed": self.v, "velocity_z": self.v * math.cos(self.psi), "velocity_x": self.v * math.sin(self.psi),
             "velocity_y": 0.0, "local_velocity_x": self.v, "local_velocity_y": 0.0, "local_velocity_z": 0.0,
@@ -84,12 +85,15 @@ class _Controls(dict):
 
 
 class _SimManagement:
+    def __init__(self, config):
+        self.config = config
+
     def send_reset(self):
         SIM.place()
 
     def get_static_info(self):
-        return {"TrackName": "indianapolis_sp", "TrackConfiguration": "", "TrackFullName": "indianapolis_sp",
-                "CarName": "ks_mazda_miata", "TrackLength": 4066.004150390625}
+        return {"TrackName": self.config.track, "TrackConfiguration": "", "TrackFullName": self.config.track,
+                "CarName": self.config.car, "TrackLength": SIM.cl.length, "autoShifterOn": 1}
 
     def get_config(self):
         return {"ego_sampling_freq": HZ, "vjoy_executed_by_server": False}
@@ -99,7 +103,7 @@ class FakeClient:
     def __init__(self, config):
         self.config = config
         self.controls = _Controls()
-        self.simulation_management = _SimManagement()
+        self.simulation_management = _SimManagement(config)
 
     def respond_to_server(self):
         pass

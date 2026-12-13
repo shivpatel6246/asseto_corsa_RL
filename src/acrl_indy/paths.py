@@ -16,8 +16,8 @@ CONFIGS = REPO / "configs"
 DATA = REPO / "data"
 RUNS = REPO / "runs"
 DOCS = REPO / "docs"
-# Our copy of AssettoCorsaConfigs with the centerline swapped in as the reference line.
-# Built by scripts/prepare_assets.py; gitignored because it holds the 117 MB occupancy grid.
+# Our copy of AssettoCorsaConfigs with the selected reference line.
+# Built by scripts/prepare_assets.py; gitignored because it includes large occupancy grids.
 AC_CONFIGS_OVERLAY = REPO / "generated" / "AssettoCorsaConfigs"
 
 
@@ -27,3 +27,5 @@ def add_upstream_to_path():
         s = str(p)
         if s not in sys.path:
             sys.path.insert(0, s)
+    from .compat import install
+    install()

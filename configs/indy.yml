@@ -29,6 +29,17 @@ centerline:
   spacing_m: 1.0
   smooth_sigma_m: 3.0
 
+reference_line:
+  kind: centerline
+  file: null                # null selects centerline.file, preserving old saved configurations
+
+steering:
+  enabled: False
+  smoothing_time_s: 0.08
+  deadband: 0.03             # fraction of one maximum steering step, not the wheel angle
+  high_speed_kmh: 120.0
+  high_speed_rate_deg_s: 180.0
+
 reward:                       # see src/acrl_indy/reward.py
   w_progress: 1.0             # per metre of progress along the centerline
   w_lat: 0.1                  # * lateral_error^2 (m^2)
@@ -53,6 +64,8 @@ baseline:                     # see src/acrl_indy/pure_pursuit.py
   speed_i_max: 1.0
 
 train:
+  continuous: False         # opt in with --continuous; ignores Agent.num_steps and warns on stalls
+  recovery_interval_steps: 20_000 # continuous mode: two rotating full checkpoints, after episode end
   stall_check_steps: 100_000  # CLAUDE.md Phase 5: stop and diagnose if no progress by here
   stall_min_progress_m: 500.0 # "progress" = best single-episode centerline distance
 

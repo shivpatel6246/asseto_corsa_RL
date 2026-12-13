@@ -14,8 +14,8 @@ import numpy as np
 import yaml
 
 from .centerline import arc_length, build_centerline, check_inside_bounds, load_track_bounds, save_reference_csv
-from .config import repo_path
-from .paths import AC_CONFIGS_OVERLAY, UPSTREAM_CARS, UPSTREAM_TRACKS
+from .config import repo_path, reference_config
+from .paths import AC_CONFIGS_OVERLAY, REPO, UPSTREAM_CARS, UPSTREAM_TRACKS
 
 HF_BASE = "https://huggingface.co/datasets/dasgringuen/assettoCorsaGym/resolve/main/AssettoCorsaConfigs/tracks/"
 
@@ -27,15 +27,28 @@ def upstream_track_entry(track):
     return cfg[track]
 
 
-def ensure_grid(track_entry, log=print):
-    """The occupancy grid is gitignored upstream; download it from the HF dataset into the upstream
-    tracks folder (CLAUDE.md Phase 2). This adds an ignored file, it doesn't modify tracked files."""
-    dst = UPSTREAM_TRACKS / track_entry["track_grid_file"]
+def ensure_grid(track_entry, log=print, source=None, allow_download=True):
+    """Reuse notebook assets when available; keep downloads entirely in our generated overlay."""
+    name = track_entry["track_grid_file"]
+    dst = AC_CONFIGS_OVERLAY / "tracks" / name
     if dst.exists():
         log(f"grid present: {dst.name}")
         return dst
-    url = HF_BASE + track_entry["track_grid_file"]
-    log(f"downloading {url} (~117 MB)...")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    candidates = [UPSTREAM_TRACKS / name,
+                  REPO.parent / "assetto_corsa_gym" / "AssettoCorsaConfigs" / "tracks" / name]
+    if source:
+        source = Path(source)
+        candidates.insert(0, source if source.is_file() else source / name)
+    for candidate in candidates:
+        if candidate.is_file():
+            shutil.copy2(candidate, dst)
+            log(f"reused grid: {candidate} -> {dst}")
+            return dst
+    if not allow_download:
+        raise FileNotFoundError(f"Missing {name}. Supply --grid-source <tracks folder> or allow the download.")
+    url = HF_BASE + name
+    log(f"downloading {url}...")
     tmp = dst.with_suffix(".part")
     urllib.request.urlretrieve(url, tmp)
     tmp.replace(dst)
@@ -82,19 +95,19 @@ def build_overlay(cfg, log=print):
     tracks.mkdir(parents=True, exist_ok=True)
     for name in (entry["track_file"], entry["ref_lap_file"]):
         shutil.copy2(UPSTREAM_TRACKS / name, tracks / name)
-    grid = tracks / entry["track_grid_file"]
-    if not grid.exists() or grid.stat().st_size != (UPSTREAM_TRACKS / entry["track_grid_file"]).stat().st_size:
-        shutil.copy2(UPSTREAM_TRACKS / entry["track_grid_file"], grid)
+    ensure_grid(entry, log=log, allow_download=False)
 
-    centerline = repo_path(cfg.centerline.file)
-    shutil.copy2(centerline, tracks / centerline.name)
+    reference = reference_config(cfg)
+    selected = repo_path(reference["file"])
+    if reference["kind"] == "racing_line" and not selected.exists():
+        selected.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(UPSTREAM_TRACKS / entry["ref_lap_file"], selected)
+    shutil.copy2(selected, tracks / selected.name)
     entry["upstream_ref_lap_file"] = entry["ref_lap_file"]
-    entry["ref_lap_file"] = centerline.name
+    entry["ref_lap_file"] = selected.name
     with open(tracks / "config.yaml", "w") as f:
         yaml.safe_dump({track: entry}, f, sort_keys=False)
 
-    if (cars / car).exists():
-        shutil.rmtree(cars / car)
-    shutil.copytree(UPSTREAM_CARS / car, cars / car)
-    log(f"overlay -> {AC_CONFIGS_OVERLAY} (ref_lap_file = {centerline.name})")
+    shutil.copytree(UPSTREAM_CARS / car, cars / car, dirs_exist_ok=True)
+    log(f"overlay -> {AC_CONFIGS_OVERLAY} (ref_lap_file = {selected.name})")
     return AC_CONFIGS_OVERLAY
